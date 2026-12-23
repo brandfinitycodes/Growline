@@ -1,0 +1,91 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: checks if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper: checks if user is accessing their own document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Helper: checks if user belongs to or owns the target workspace
+    function hasWorkspaceAccess(workspaceId) {
+      return isAuthenticated() && workspaceId != null && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.workspace_id == workspaceId ||
+        get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.owner_id == request.auth.uid
+      );
+    }
+
+    // USERS COLLECTION
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) || isAuthenticated();
+      allow update: if isOwner(userId) || hasWorkspaceAccess(resource.data.workspace_id);
+      allow delete: if isOwner(userId);
+    }
+
+    // WORKSPACES COLLECTION
+    match /workspaces/{workspaceId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (
+        resource.data.owner_id == request.auth.uid ||
+        request.resource.data.owner_id == request.auth.uid
+      );
+    }
+
+    // TASKS COLLECTION (Workspace-scoped)
+    match /tasks/{taskId} {
+      allow read, update, delete: if hasWorkspaceAccess(resource.data.workspace_id);
+      allow create: if hasWorkspaceAccess(request.resource.data.workspace_id);
+    }
+
+    // PROSPECTS COLLECTION (Workspace-scoped)
+    match /prospects/{prospectId} {
+      allow read, update, delete: if hasWorkspaceAccess(resource.data.workspace_id);
+      allow create: if hasWorkspaceAccess(request.resource.data.workspace_id);
+    }
+
+    // ANNOUNCEMENTS COLLECTION (Workspace-scoped)
+    match /announcements/{announcementId} {
+      allow read, update, delete: if hasWorkspaceAccess(resource.data.workspace_id);
+      allow create: if hasWorkspaceAccess(request.resource.data.workspace_id);
+    }
+
+    // POSTS / FLYERS FEED COLLECTION (Workspace-scoped)
+    match /posts/{postId} {
+      allow read, update, delete: if hasWorkspaceAccess(resource.data.workspace_id);
+      allow create: if hasWorkspaceAccess(request.resource.data.workspace_id);
+    }
+
+    // LESSONS / TRAINING COLLECTION (Workspace-scoped)
+    match /lessons/{lessonId} {
+      allow read, update, delete: if hasWorkspaceAccess(resource.data.workspace_id);
+      allow create: if hasWorkspaceAccess(request.resource.data.workspace_id);
+    }
+
+    // INVITES COLLECTION
+    // Public can read to validate invite codes during registration; authenticated members can create/manage
+    match /invites/{inviteCode} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    // PERSONAL GOALS COLLECTION (Private to each user)
+    match /goals/{goalId} {
+      allow read, update, delete: if isAuthenticated() && resource.data.user_id == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    // PERSONAL NOTES COLLECTION (Private to each user)
+    match /notes/{noteId} {
+      allow read, update, delete: if isAuthenticated() && resource.data.user_id == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.user_id == request.auth.uid;
+    }
+  }
+}

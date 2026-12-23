@@ -1,0 +1,362 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+/* Match app's existing data-theme="light" / data-theme="dark" switcher */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-app-bg: var(--bg-color);
+  --color-app-surface: var(--bg-secondary);
+  --color-app-tertiary: var(--bg-tertiary);
+  --color-app-border: var(--border-color);
+  --color-app-text: var(--text-primary);
+  --color-app-muted: var(--text-secondary);
+  --color-app-primary: var(--primary-color);
+  --color-app-primary-hover: var(--primary-hover);
+  --color-app-danger: var(--danger);
+  --color-app-success: var(--success);
+}
+
+@layer base {
+  :root {
+    --bg-color: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #334155;
+    --navbar-bg: rgba(15, 23, 42, 0.85);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent-cyan: #06b6d4;
+    --accent-purple: #8b5cf6;
+    --accent-pink: #ec4899;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+    --border-color: #334155;
+    --danger: #ef4444;
+    --danger-color: #ef4444;
+    --danger-hover: #dc2626;
+    --success: #10b981;
+  }
+
+  [data-theme='light'] {
+    --bg-color: #f1f5f9;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #e2e8f0;
+    --navbar-bg: rgba(255, 255, 255, 0.92);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --border-color: #cbd5e1;
+    --danger: #dc2626;
+    --danger-color: #dc2626;
+    --danger-hover: #b91c1c;
+    --success: #059669;
+  }
+
+  body {
+    @apply font-sans bg-app-bg text-app-text leading-normal antialiased overflow-x-hidden;
+  }
+
+  a {
+    @apply no-underline text-inherit;
+  }
+
+  button {
+    @apply cursor-pointer border-0 bg-transparent;
+    font-family: inherit;
+  }
+}
+
+@layer utilities {
+  .text-danger {
+    color: var(--danger);
+  }
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+  .text-link {
+    @apply font-medium hover:underline;
+    color: var(--primary-color);
+  }
+  .flex-center {
+    @apply flex items-center justify-center;
+  }
+  .border-color {
+    border-color: var(--border-color);
+  }
+  .bg-blue {
+    @apply bg-blue-500;
+  }
+  .bg-purple {
+    @apply bg-violet-500;
+  }
+  .bg-green {
+    @apply bg-emerald-500;
+  }
+  .icon-blue {
+    @apply text-sky-400 light:text-blue-600;
+  }
+  .icon-purple {
+    @apply text-violet-400;
+  }
+  .icon-green {
+    @apply text-emerald-400;
+  }
+  .text-gradient {
+    @apply text-sky-400 light:text-blue-600;
+  }
+  .lp-dot-grid {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1.25px, transparent 1.25px);
+    background-size: 26px 26px;
+    background-position: top center;
+  }
+  [data-theme='light'] .lp-dot-grid {
+    background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1.25px, transparent 1.25px);
+  }
+}
+
+@layer components {
+  /* Theme Toggle */
+  .theme-toggle-btn {
+    @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-app-surface border border-app-border text-app-text text-[0.85rem] font-medium shrink-0 transition-colors hover:bg-app-tertiary;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[0.625rem] font-semibold text-white bg-app-primary transition-all duration-200 hover:bg-app-primary-hover hover:-translate-y-px;
+  }
+  .btn-large {
+    @apply px-8 py-4 text-lg rounded-xl;
+  }
+  .btn-ghost {
+    @apply px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:bg-app-tertiary;
+  }
+  .btn-outline-danger {
+    @apply px-6 py-3 rounded-lg font-medium border border-app-danger text-app-danger transition-all duration-200 hover:bg-app-danger hover:text-white;
+  }
+
+  /* Forms */
+  .form-group {
+    @apply mb-5 flex flex-col gap-2;
+  }
+  .form-group label {
+    @apply text-sm font-medium text-app-muted;
+  }
+  .input-field {
+    @apply w-full px-4 py-3 bg-app-surface border border-app-border rounded-lg text-app-text text-base outline-none transition-all duration-200 focus:border-app-primary focus:ring-2 focus:ring-blue-500/25;
+  }
+
+  /* App Shell Layout (Mobile-First) */
+  .layout {
+    @apply flex flex-col min-h-screen relative md:flex-row;
+  }
+  .sidebar {
+    @apply fixed top-0 left-0 bottom-0 w-[260px] max-w-[82vw] bg-app-surface border-r border-app-border flex flex-col z-50 -translate-x-full transition-transform duration-250 ease-out overflow-y-auto md:sticky md:top-0 md:h-screen md:translate-x-0 md:max-w-none md:shrink-0 md:z-10;
+  }
+  .sidebar.open {
+    @apply translate-x-0 shadow-2xl md:shadow-none;
+  }
+  .sidebar-backdrop {
+    @apply fixed inset-0 bg-black/55 z-40 md:hidden;
+  }
+  .mobile-menu-btn {
+    @apply inline-flex items-center justify-center p-2 rounded-lg text-app-text bg-app-surface border border-app-border shrink-0 md:hidden;
+  }
+  .mobile-close-btn {
+    @apply inline-flex items-center justify-center p-1.5 rounded-md text-app-muted ml-auto md:hidden;
+  }
+  .sidebar-header {
+    @apply p-5 md:p-6 border-b border-app-border flex items-center gap-3 font-semibold text-lg md:text-xl;
+  }
+  .sidebar-nav {
+    @apply flex-1 px-3 py-4 md:px-4 md:py-6 flex flex-col gap-1;
+  }
+  .nav-section-title {
+    @apply text-xs uppercase tracking-wider text-app-muted font-semibold mb-2 pl-3;
+  }
+  .nav-item {
+    @apply flex items-center gap-3 p-3 rounded-lg text-app-muted font-medium transition-all duration-200 hover:bg-app-tertiary hover:text-app-text;
+  }
+  .nav-item.active {
+    @apply bg-blue-500/15 text-sky-400 border-l-[3px] border-sky-400 light:bg-blue-600/10 light:text-blue-600 light:border-blue-600;
+  }
+  .sidebar-footer {
+    @apply px-3 py-4 md:px-4 md:py-6 border-t border-app-border;
+  }
+  .main-content {
+    @apply flex-1 min-w-0 flex flex-col;
+  }
+  .topbar {
+    @apply min-h-16 md:h-[73px] px-4 py-3 md:px-8 md:py-0 border-b border-app-border flex items-center justify-between gap-3 bg-app-bg sticky top-0 z-20;
+  }
+  .topbar h2 {
+    @apply text-lg md:text-2xl leading-tight;
+  }
+  .topbar-left {
+    @apply flex items-center gap-3 min-w-0;
+  }
+  .content-area {
+    @apply p-4 md:p-8 flex-1 overflow-y-auto;
+  }
+
+  /* Shared Branding / Auth */
+  .logo-center {
+    @apply flex justify-center mb-4;
+  }
+  .back-link {
+    @apply flex items-center gap-2 text-app-muted transition-colors hover:text-app-text;
+  }
+  .auth-container {
+    @apply min-h-screen flex items-center justify-center p-4 sm:p-8 bg-app-bg;
+  }
+  .auth-card {
+    @apply bg-app-surface w-full max-w-[400px] p-6 sm:p-10 rounded-2xl border border-app-border shadow-2xl light:shadow-[0_4px_16px_rgba(15,23,42,0.06)];
+  }
+  .auth-header {
+    @apply text-center mb-8;
+  }
+  .auth-header h2 {
+    @apply text-2xl mb-2;
+  }
+  .auth-header p {
+    @apply text-app-muted text-sm;
+  }
+  .auth-footer {
+    @apply mt-8 text-center text-sm text-app-muted;
+  }
+
+  /* Dashboard & Workspaces */
+  .workspace-grid {
+    @apply grid grid-cols-1 gap-4 p-4 sm:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:gap-6 sm:p-6;
+  }
+  .workspace-card {
+    @apply bg-app-surface border border-app-border rounded-2xl p-6 flex items-center gap-4 transition-all duration-200 hover:border-app-primary hover:-translate-y-0.5 light:shadow-[0_4px_16px_rgba(15,23,42,0.06)];
+  }
+  .workspace-avatar {
+    @apply w-12 h-12 rounded-lg flex items-center justify-center text-2xl font-bold text-white;
+  }
+  .workspace-info {
+    @apply flex-1;
+  }
+  .workspace-info h3 {
+    @apply text-lg mb-1;
+  }
+  .workspace-info p {
+    @apply text-sm text-app-muted;
+  }
+  .empty-state {
+    @apply flex flex-col items-center justify-center h-full text-center py-8 px-4 md:p-16;
+  }
+  .empty-state-icon {
+    @apply w-20 h-20 bg-app-surface rounded-full flex items-center justify-center mb-6;
+  }
+  .empty-state h3 {
+    @apply text-xl mb-2;
+  }
+  .empty-state p {
+    @apply text-app-muted max-w-[300px];
+  }
+
+  /* Responsive Visibility Helpers */
+  .mobile-only {
+    @apply block md:hidden;
+  }
+  .desktop-only {
+    @apply hidden md:block;
+  }
+
+  /* Team Roster (Mobile-First) */
+  .roster-header {
+    @apply flex flex-col gap-3.5 mb-5 md:flex-row md:items-center md:justify-between md:mb-6;
+  }
+  .roster-invite-btn {
+    @apply w-full justify-center md:w-auto;
+  }
+  .roster-invite-card {
+    @apply bg-app-surface p-4 rounded-[0.875rem] border border-app-border mb-5 flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between md:px-6 md:py-5 md:mb-6;
+  }
+  .roster-invite-actions {
+    @apply grid grid-cols-2 gap-2 w-full md:flex md:w-auto md:shrink-0;
+  }
+  .roster-toolbar {
+    @apply flex flex-col gap-3 mb-5 md:flex-row md:items-center md:justify-between;
+  }
+  .roster-tabs {
+    @apply grid grid-cols-2 bg-app-surface rounded-[0.625rem] p-1 border border-app-border w-full md:flex md:w-auto;
+  }
+  .roster-controls {
+    @apply flex flex-row items-center gap-2 w-full md:gap-3 md:w-auto;
+  }
+  .roster-search-wrap {
+    @apply relative flex-1 min-w-0 md:flex-none md:w-[230px];
+  }
+  .roster-search-input {
+    @apply pl-9 w-full text-sm;
+  }
+  .roster-filter-wrap {
+    @apply flex items-center gap-1.5 shrink-0 max-w-[46%] md:max-w-none md:w-auto;
+  }
+  .roster-filter-select {
+    @apply py-2.5 px-2.5 text-[0.85rem] w-full max-w-[150px] md:max-w-none md:w-auto;
+  }
+
+  /* Team Progress (Mobile-First) */
+  .progress-summary-grid {
+    @apply grid grid-cols-2 gap-3 mb-7 md:grid-cols-4 md:gap-4 md:mb-10;
+  }
+  .progress-summary-card {
+    @apply bg-app-surface p-4 md:p-6 rounded-[0.875rem] border border-app-border border-t-[3px] border-t-app-primary;
+  }
+  .progress-summary-card:nth-child(1) {
+    @apply border-t-sky-400;
+  }
+  .progress-summary-card:nth-child(2) {
+    @apply border-t-rose-500;
+  }
+  .progress-summary-card:nth-child(3) {
+    @apply border-t-emerald-500;
+  }
+  .progress-summary-card:nth-child(4) {
+    @apply border-t-amber-500;
+  }
+  .progress-summary-value {
+    @apply text-2xl md:text-[2rem] font-bold;
+  }
+  .progress-member-card {
+    @apply flex flex-col gap-4 bg-app-surface p-4 rounded-2xl cursor-pointer transition-colors md:flex-row md:items-center md:justify-between md:px-6 md:py-5;
+  }
+  .progress-member-header {
+    @apply flex justify-between items-start gap-3 md:flex-[1_1_200px];
+  }
+  .progress-metrics-grid {
+    @apply grid grid-cols-3 gap-3 pt-3 border-t border-app-border md:flex-[2_1_420px] md:grid-cols-5 md:pt-0 md:border-t-0 md:items-center;
+  }
+  .progress-metric-item {
+    @apply text-left md:text-center md:last:text-right;
+  }
+
+  /* My Day Dashboard Grid */
+  .myday-grid {
+    @apply grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5;
+  }
+  .myday-card {
+    @apply bg-app-surface border border-app-border rounded-2xl p-[1.15rem];
+  }
+  .myday-card-header {
+    @apply flex justify-between items-center mb-3.5;
+  }
+
+  /* Activity Calendar & Notification Popover */
+  .calendar-layout {
+    @apply grid grid-cols-1 gap-4 min-[900px]:grid-cols-[1.4fr_1fr] min-[900px]:items-start min-[900px]:gap-5;
+  }
+  .notif-popover {
+    @apply fixed top-[66px] right-3 left-3 bg-app-surface border border-app-border rounded-[0.875rem] shadow-2xl z-100 overflow-hidden sm:absolute sm:top-[calc(100%+0.5rem)] sm:left-auto sm:right-0 sm:w-[340px];
+  }
+}
